@@ -1,0 +1,37 @@
+<!-- CHANGED: label + name, reactive control, no keyup -->
+<label for="q">Search documents</label>
+<input id="q" name="q" type="search" autocomplete="off" [formControl]="query" />
+
+@if (state$ | async; as s) {
+  <!-- one async pipe only, so one subscription -->
+  <div role="status" aria-live="polite">
+    @switch (s.status) {
+      @case ('loading') {
+        Loading…
+      }
+      @case ('ready') {
+        {{ s.docs.length ? s.docs.length + ' results' : 'No documents found.' }}
+      }
+    }
+  </div>
+  @if (s.status === 'error') {
+    <div role="alert">
+      Something went wrong. <button type="button" (click)="retry()">Try again</button>
+    </div>
+  }
+  @if (s.status === 'ready' && s.docs.length) {
+    <!-- needs .list { height: 70vh } in the CSS -->
+    <cdk-virtual-scroll-viewport class="list" itemSize="56" role="list">
+      <div *cdkVirtualFor="let d of s.docs; trackBy: trackById" class="row" role="listitem">
+        <a class="title" [routerLink]="['/docs', d.id]">{{ d.title }}</a>
+        <!-- CHANGED: link, not div (click) -->
+        <span class="size">{{ d.size | fileSize }}</span>
+        <!-- CHANGED: pipe -->
+        <span class="comment">{{ d.comment }}</span>
+        <!-- CHANGED: plain text, no [innerHTML] or safeHtml -->
+      </div>
+    </cdk-virtual-scroll-viewport>
+  }
+}
+<button type="button" (click)="save()">Save this search</button>
+<!-- CHANGED: real button -->
